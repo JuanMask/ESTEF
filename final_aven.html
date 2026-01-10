@@ -1,0 +1,222 @@
+<!-- FILE: final.html -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>EL TESORO</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="icon" href="IMG/corazon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merienda:wght@300..900&display=swap" rel="stylesheet">
+
+    <style>
+    html,body{height:100%; margin:0; overflow:hidden}
+   .full-screen{
+      height:100vh;
+      display:flex;
+      flex-direction: column;   /* imagen arriba, texto abajo */
+      align-items:center;       /* centra horizontal */
+      justify-content:center;   /* centra vertical */
+      background:#5589c4;
+      color:#fff;
+      position:relative;
+      z-index:1;
+      text-align: center;
+    }
+
+
+
+    .full-screen h1{
+      font-size:clamp(0.5rem,1.5vw,1.5rem);
+      margin:50px 50px;
+      font-family: "Merienda", cursive;
+      font-optical-sizing: auto;
+      font-weight: weight;
+      font-style: normal;
+      text-align: center;
+      }
+
+    /* overlay de corazones (por encima de todo) */
+    .hearts-overlay{
+      position:fixed;
+      inset:0;
+      pointer-events:none; 
+      overflow:hidden;
+      z-index:9999;
+    }
+
+   
+    .heart{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%, -50%) scale(var(--s,1));
+      font-size: 28px;
+      line-height: 1;
+      will-change: transform, opacity;
+      opacity:1;
+      user-select:none;
+      -webkit-user-select:none;
+      display:inline-block;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      color: #e91e63; /* rojo copia */
+    }
+
+
+    .parada{
+      max-width:300px;
+      width:200px;
+      height:auto;
+      border-radius:8px;
+      box-shadow:0 6px 18px rgba(0,0,0,.15);
+      margin-bottom: 2px;
+    }
+
+   
+    @keyframes heartFlight {
+      0% {
+        transform: translate(-50%, -50%) scale(var(--s,1));
+        opacity: 1;
+      }
+      30% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot,0deg)) scale(var(--s,1));
+        opacity: 1;
+      }
+      100% {
+  
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty) + 700px)) rotate(calc(var(--rot,0deg) + 180deg)) scale(var(--s,1));
+        opacity: 0;
+      }
+    }
+
+    .heart.animate{
+      animation-name: heartFlight;
+      animation-timing-function: cubic-bezier(.2,.8,.2,1);
+      animation-fill-mode: forwards;
+      animation-duration: var(--dur, 4s);
+      animation-delay: var(--delay, 0s);
+    }
+
+ 
+    .heart { transition: transform 120ms linear; }
+
+
+    .heart.big{ font-size: 46px; }
+    .heart.small{ font-size: 20px; }
+  </style>
+</head>
+<body>
+
+  
+  <main class="full-screen">
+  <img class="parada" src="IMG/tesoro.svg" alt="Tesoro">
+
+  <h1>
+    Un tesoro que no estaba enterrado ni protegido por mapas antiguos; apareció sin aviso,
+    como esas cosas que llegan cuando el corazón ya no las estaba buscando.
+    Así mismo entre caminos comunes y días que parecían iguales, surgió algo tan valioso
+    que el mundo alrededor decidió quedarse en silencio para no interrumpir.
+    Y así, sin promesas ruidosas ni destellos exagerados, se volverá una riqueza honesta
+    que el corazón puede reconocer.
+  </h1>
+</main>
+
+
+
+  <div id="hearts" class="hearts-overlay" aria-hidden="true"></div>
+
+  <!-- AUDIO -->
+  <audio id="audioFinal" src="AUDIO/live.mp3"></audio>
+
+  <script>
+    
+    window.addEventListener('DOMContentLoaded', () => {
+      const audio = document.getElementById('audioFinal');
+
+      audio.play().catch(() => {
+      
+        document.body.addEventListener('click', () => audio.play(), { once: true });
+      });
+
+    
+      launchHearts({
+        count: 40,         
+        burstInterval: 250 
+      });
+    });
+
+   
+    function launchHearts(options = {}) {
+      const container = document.getElementById('hearts');
+      const total = options.count ?? 40;
+      const burstInterval = options.burstInterval ?? 200;
+
+     
+      let created = 0;
+      const groupSize = 6;
+      const timer = setInterval(() => {
+        if (created >= total) {
+          clearInterval(timer);
+          return;
+        }
+        const toCreate = Math.min(groupSize, total - created);
+        for (let i = 0; i < toCreate; i++) {
+          createHeart(container);
+          created++;
+        }
+      }, burstInterval);
+    }
+
+    function createHeart(container) {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+     
+      heart.innerHTML = '&#10084;'; // ❤
+
+      
+      const sizeRand = Math.random();
+      if (sizeRand > 0.85) heart.classList.add('big');
+      else if (sizeRand < 0.25) heart.classList.add('small');
+
+      
+      const angle = Math.random() * Math.PI * 2; 
+      const radius = 80 + Math.random() * 220; 
+
+      const tx = Math.round(Math.cos(angle) * radius) + 'px';
+      const ty = Math.round(Math.sin(angle) * radius) + 'px';
+
+      
+      const rot = Math.round((Math.random() - 0.5) * 90) + 'deg';
+
+   
+      const dur = (3 + Math.random() * 3).toFixed(2) + 's'; // 3s a 6s
+      const delay = (Math.random() * 0.6).toFixed(2) + 's';
+
+      
+      const scale = (0.7 + Math.random() * 0.9).toFixed(2);
+
+      heart.style.setProperty('--tx', tx);
+      heart.style.setProperty('--ty', ty);
+      heart.style.setProperty('--dur', dur);
+      heart.style.setProperty('--delay', delay);
+      heart.style.setProperty('--s', scale);
+      heart.style.setProperty('--rot', rot);
+
+    
+      container.appendChild(heart);
+
+      
+      void heart.offsetWidth;
+      heart.classList.add('animate');
+
+      heart.addEventListener('animationend', () => {
+        
+        heart.remove();
+      }, { once: true });
+    }
+  </script>
+</body>
+</html>
